@@ -2,9 +2,9 @@ name: Tennis predictions
 on:
   schedule:
     - cron: '30 16 * * *' # 10:00 PM IST
-    - cron: '45 16 * * *' # retry if the first run has not published
-    - cron: '0 17 * * *'  # retry at 10:30 PM IST
-    - cron: '15 17 * * *' # final retry at 10:45 PM IST
+    - cron: '35 16 * * *' # retry at 10:05 PM IST
+    - cron: '40 16 * * *' # retry at 10:10 PM IST
+    - cron: '45 16 * * *' # final retry at 10:15 PM IST
   workflow_dispatch:
 permissions:
   contents: read
