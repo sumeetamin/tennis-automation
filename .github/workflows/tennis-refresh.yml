@@ -92,6 +92,7 @@ jobs:
             python - <<'PY'
           import re
           from pathlib import Path
+          from urllib.parse import urlsplit
           text = Path(".private-run.log").read_text(encoding="utf-8", errors="replace")
           error_type = "UnknownError"
           for line in reversed(text.splitlines()):
@@ -102,6 +103,13 @@ jobs:
           frames = re.findall(r'File "([^"\n]+)", line (\d+), in ([^\n]+)', text)
           print("Prediction failed; private output remains suppressed.")
           print(f"Safe diagnostic: exception_type={error_type}")
+          status = re.search(r"\b([45]\d\d) Client Error", text)
+          request_url = re.search(r"for url:\s*(https?://\S+)", text)
+          if status:
+              print(f"Safe diagnostic: http_status={status.group(1)}")
+          if request_url:
+              parts = urlsplit(request_url.group(1))
+              print(f"Safe diagnostic: endpoint={parts.hostname}{parts.path}")
           if frames:
               filename, line_number, function = frames[-1]
               print(f"Safe diagnostic: location={Path(filename).name}:{line_number} function={function.strip()[:80]}")
@@ -120,6 +128,7 @@ jobs:
             python - <<'PY'
           import re
           from pathlib import Path
+          from urllib.parse import urlsplit
           text = Path(".private-publish.log").read_text(encoding="utf-8", errors="replace")
           error_type = "UnknownError"
           for line in reversed(text.splitlines()):
@@ -130,6 +139,13 @@ jobs:
           frames = re.findall(r'File "([^"\n]+)", line (\d+), in ([^\n]+)', text)
           print("Feed publish failed; private output remains suppressed.")
           print(f"Safe diagnostic: exception_type={error_type}")
+          status = re.search(r"\b([45]\d\d) Client Error", text)
+          request_url = re.search(r"for url:\s*(https?://\S+)", text)
+          if status:
+              print(f"Safe diagnostic: http_status={status.group(1)}")
+          if request_url:
+              parts = urlsplit(request_url.group(1))
+              print(f"Safe diagnostic: endpoint={parts.hostname}{parts.path}")
           if frames:
               filename, line_number, function = frames[-1]
               print(f"Safe diagnostic: location={Path(filename).name}:{line_number} function={function.strip()[:80]}")
